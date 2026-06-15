@@ -1,0 +1,9 @@
+.git
+.expo
+node_modules
+.codex
+.agents
+dist
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

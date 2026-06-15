@@ -3,9 +3,11 @@ export type RootStackParamList = {
   Register: undefined;
   ForgotPassword: undefined;
   Notes: undefined;
+  Profile: undefined;
   NoteEditor:
     | {
         noteId?: string;
+        mode?: "view" | "edit";
       }
     | undefined;
 };

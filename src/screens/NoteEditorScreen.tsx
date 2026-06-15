@@ -1,16 +1,15 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { Feather } from "@expo/vector-icons";
+import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 import { Button } from "../components/Button";
 import { categories, colors } from "../constants/theme";
@@ -32,6 +31,7 @@ export function NoteEditorScreen({ navigation, route }: Props) {
   const [notes, setNotes] = useState<Note[]>([]);
   const [form, setForm] = useState<NoteInput>(emptyForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isViewMode = route.params?.mode === "view";
 
   useEffect(() => {
     if (!user) {
@@ -60,6 +60,16 @@ export function NoteEditorScreen({ navigation, route }: Props) {
 
     setForm(emptyForm);
   }, [currentNote]);
+
+  useLayoutEffect(() => {
+    if (!route.params?.noteId) {
+      return;
+    }
+
+    navigation.setOptions({
+      headerRight: () => undefined,
+    });
+  }, [isViewMode, navigation, route.params?.noteId]);
 
   async function handleSubmit() {
     if (!user) {
@@ -96,79 +106,112 @@ export function NoteEditorScreen({ navigation, route }: Props) {
   }
 
   return (
-    <KeyboardAvoidingView
+    <KeyboardAwareScrollView
       style={styles.flex}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      enableOnAndroid
+      extraScrollHeight={56}
+      extraHeight={180}
     >
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.card}>
-          <Text style={styles.label}>Titulo</Text>
-          <TextInput
-            value={form.title}
-            onChangeText={(title) => setForm((prev) => ({ ...prev, title }))}
-            placeholder="Ex.: Reuniao de projeto"
-            placeholderTextColor={colors.muted}
-            style={styles.input}
+      <View style={styles.heroCard}>
+        <View style={styles.heroIcon}>
+          <Feather
+            name={isViewMode ? "file-text" : "edit-3"}
+            size={20}
+            color={colors.primaryDark}
           />
+        </View>
+        <View style={styles.heroTextWrap}>
+          <Text style={styles.heroTitle}>
+            {isViewMode ? "Visualizar nota" : route.params?.noteId ? "Editar nota" : "Nova nota"}
+          </Text>
+          <Text style={styles.heroSubtitle}>
+            {isViewMode
+              ? "Conteudo bloqueado para leitura."
+              : "Atualize o conteudo da sua nota."}
+          </Text>
+        </View>
+      </View>
 
-          <Text style={styles.label}>Categoria</Text>
-          <View style={styles.categories}>
-            {categories.map((category) => {
-              const active = form.category === category;
-              return (
-                <Pressable
-                  key={category}
-                  onPress={() =>
-                    setForm((prev) => ({
-                      ...prev,
-                      category: category as NoteCategory,
-                    }))
-                  }
-                  style={[styles.categoryChip, active && styles.categoryChipActive]}
+      <View style={styles.card}>
+        <Text style={styles.label}>Titulo</Text>
+        <TextInput
+          editable={!isViewMode}
+          value={form.title}
+          onChangeText={(title) => setForm((prev) => ({ ...prev, title }))}
+          placeholder="Ex.: Reuniao de projeto"
+          placeholderTextColor={colors.muted}
+          style={[styles.input, isViewMode && styles.inputReadonly]}
+        />
+
+        <Text style={styles.label}>Categoria</Text>
+        <View style={styles.categories}>
+          {categories.map((category) => {
+            const active = form.category === category;
+            return (
+              <Pressable
+                key={category}
+                disabled={isViewMode}
+                onPress={() =>
+                  setForm((prev) => ({
+                    ...prev,
+                    category: category as NoteCategory,
+                  }))
+                }
+                style={[
+                  styles.categoryChip,
+                  active && styles.categoryChipActive,
+                  isViewMode && styles.categoryReadonly,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.categoryChipText,
+                    active && styles.categoryChipTextActive,
+                  ]}
                 >
-                  <Text
-                    style={[
-                      styles.categoryChipText,
-                      active && styles.categoryChipTextActive,
-                    ]}
-                  >
-                    {category}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+                  {category}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
 
-          <Pressable
-            onPress={() =>
-              setForm((prev) => ({ ...prev, favorite: !prev.favorite }))
-            }
-            style={styles.favoriteToggle}
-          >
-            <Text style={styles.favoriteToggleText}>
-              {form.favorite ? "★ Marcada como favorita" : "☆ Marcar como favorita"}
-            </Text>
-          </Pressable>
+        <Pressable
+          onPress={() =>
+            setForm((prev) => ({ ...prev, favorite: !prev.favorite }))
+          }
+          disabled={isViewMode}
+          style={[styles.favoriteToggle, isViewMode && styles.inputReadonly]}
+        >
+          <Text style={styles.favoriteToggleText}>
+            {form.favorite ? "★ Marcada como favorita" : "☆ Marcar como favorita"}
+          </Text>
+        </Pressable>
 
-          <Text style={styles.label}>Conteudo</Text>
-          <TextInput
-            multiline
-            textAlignVertical="top"
-            value={form.content}
-            onChangeText={(content) => setForm((prev) => ({ ...prev, content }))}
-            placeholder="Escreva a sua nota aqui"
-            placeholderTextColor={colors.muted}
-            style={styles.textArea}
-          />
+        <Text style={styles.label}>Conteudo</Text>
+        <TextInput
+          editable={!isViewMode}
+          multiline
+          textAlignVertical="top"
+          value={form.content}
+          onChangeText={(content) => setForm((prev) => ({ ...prev, content }))}
+          placeholder="Escreva a sua nota aqui"
+          placeholderTextColor={colors.muted}
+          style={[styles.textArea, isViewMode && styles.inputReadonly]}
+        />
 
+        {!isViewMode ? (
           <Button
             title={route.params?.noteId ? "Guardar alteracoes" : "Criar nota"}
             onPress={handleSubmit}
             loading={isSubmitting}
           />
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        ) : null}
+      </View>
+    </KeyboardAwareScrollView>
   );
 }
 
@@ -178,14 +221,47 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
+    paddingBottom: 40,
+    gap: 14,
+  },
+  heroCard: {
+    borderRadius: 24,
+    padding: 18,
+    backgroundColor: "#efe4d7",
+    borderWidth: 1,
+    borderColor: "#e0cfbc",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
+  heroIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: "#f8f1ea",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  heroTextWrap: {
+    flex: 1,
+  },
+  heroTitle: {
+    color: colors.text,
+    fontSize: 20,
+    fontWeight: "800",
+  },
+  heroSubtitle: {
+    color: colors.primaryDark,
+    fontSize: 13,
+    marginTop: 2,
   },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 24,
+    borderRadius: 26,
     padding: 18,
     borderWidth: 1,
     borderColor: colors.border,
-    gap: 14,
+    gap: 15,
   },
   label: {
     color: colors.text,
@@ -202,6 +278,10 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 16,
   },
+  inputReadonly: {
+    opacity: 0.88,
+    backgroundColor: "#f8f3ee",
+  },
   textArea: {
     minHeight: 200,
     backgroundColor: colors.card,
@@ -216,19 +296,22 @@ const styles = StyleSheet.create({
   categories: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 10,
+    gap: 8,
   },
   categoryChip: {
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
     backgroundColor: colors.card,
   },
   categoryChipActive: {
     backgroundColor: colors.secondary,
     borderColor: colors.secondary,
+  },
+  categoryReadonly: {
+    opacity: 0.9,
   },
   categoryChipText: {
     color: colors.text,

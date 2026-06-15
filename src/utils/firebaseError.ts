@@ -15,7 +15,11 @@ export function getFirebaseErrorMessage(error: unknown) {
       case "auth/email-already-in-use":
         return "Este email ja esta em uso.";
       case "auth/weak-password":
-        return "A senha deve ter pelo menos 6 caracteres.";
+        return "Use uma senha forte com letras maiusculas, minusculas, numeros e simbolos.";
+      case "auth/operation-not-allowed":
+        return "Ative o login por Email/Senha no Firebase Authentication.";
+      case "auth/network-request-failed":
+        return "Falha de rede. Verifique a internet e tente novamente.";
       case "auth/too-many-requests":
         return "Muitas tentativas. Tente novamente mais tarde.";
       default:

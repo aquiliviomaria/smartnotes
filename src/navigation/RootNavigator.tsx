@@ -10,6 +10,7 @@ import { ForgotPasswordScreen } from "../screens/ForgotPasswordScreen";
 import { LoginScreen } from "../screens/LoginScreen";
 import { NoteEditorScreen } from "../screens/NoteEditorScreen";
 import { NotesScreen } from "../screens/NotesScreen";
+import { ProfileScreen } from "../screens/ProfileScreen";
 import { RegisterScreen } from "../screens/RegisterScreen";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -52,13 +53,23 @@ export function RootNavigator() {
             <Stack.Screen
               name="Notes"
               component={NotesScreen}
-              options={{ title: "SmartNotes" }}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="Profile"
+              component={ProfileScreen}
+              options={{ title: "Perfil" }}
             />
             <Stack.Screen
               name="NoteEditor"
               component={NoteEditorScreen}
               options={({ route }) => ({
-                title: route.params?.noteId ? "Editar nota" : "Nova nota",
+                title:
+                  route.params?.mode === "view"
+                    ? "Ver nota"
+                    : route.params?.noteId
+                      ? "Editar nota"
+                      : "Nova nota",
               })}
             />
           </>

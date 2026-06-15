@@ -1,5 +1,7 @@
 import React from "react";
+import { Feather } from "@expo/vector-icons";
 import {
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -11,17 +13,32 @@ import { colors } from "../constants/theme";
 
 interface InputProps extends TextInputProps {
   label: string;
+  rightIcon?: keyof typeof Feather.glyphMap;
+  onRightIconPress?: () => void;
 }
 
-export function Input({ label, style, ...props }: InputProps) {
+export function Input({
+  label,
+  style,
+  rightIcon,
+  onRightIconPress,
+  ...props
+}: InputProps) {
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
-        placeholderTextColor={colors.muted}
-        style={[styles.input, style]}
-        {...props}
-      />
+      <View style={styles.inputWrap}>
+        <TextInput
+          placeholderTextColor={colors.muted}
+          style={[styles.input, rightIcon && styles.inputWithIcon, style]}
+          {...props}
+        />
+        {rightIcon ? (
+          <Pressable onPress={onRightIconPress} style={styles.iconButton}>
+            <Feather name={rightIcon} size={18} color={colors.muted} />
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -35,6 +52,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
   },
+  inputWrap: {
+    position: "relative",
+    justifyContent: "center",
+  },
   input: {
     backgroundColor: colors.card,
     borderRadius: 16,
@@ -44,5 +65,14 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     color: colors.text,
     fontSize: 16,
+  },
+  inputWithIcon: {
+    paddingRight: 48,
+  },
+  iconButton: {
+    position: "absolute",
+    right: 14,
+    height: "100%",
+    justifyContent: "center",
   },
 });

@@ -21,10 +21,20 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#f6efe7"
-      }
+      },
+      "package": "com.aquilivioparte.smartnotes",
+      "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
       "bundler": "metro"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "1b2e604e-6623-4fbe-88e1-1a5f6f405f6f"
+      }
+    },
+    "plugins": [
+      "expo-font"
+    ]
   }
 }

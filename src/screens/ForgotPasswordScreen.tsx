@@ -1,13 +1,11 @@
 import React, { useState } from "react";
 import {
   Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
@@ -38,33 +36,36 @@ export function ForgotPasswordScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
+    <KeyboardAwareScrollView
       style={styles.flex}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      enableOnAndroid
+      extraScrollHeight={32}
+      extraHeight={100}
     >
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.card}>
-          <Text style={styles.title}>Recuperar senha</Text>
-          <Text style={styles.subtitle}>
-            Enviaremos um link para redefinir a sua palavra-passe.
-          </Text>
-          <Input
-            label="Email"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            value={email}
-            onChangeText={setEmail}
-            placeholder="seuemail@exemplo.com"
-          />
-          <Button
-            title="Enviar link"
-            onPress={handleReset}
-            loading={isSubmitting}
-          />
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      <View style={styles.card}>
+        <Text style={styles.title}>Recuperar senha</Text>
+        <Text style={styles.subtitle}>
+          Enviaremos um link para redefinir a sua palavra-passe.
+        </Text>
+        <Input
+          label="Email"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          value={email}
+          onChangeText={setEmail}
+          placeholder="seuemail@exemplo.com"
+        />
+        <Button
+          title="Enviar link"
+          onPress={handleReset}
+          loading={isSubmitting}
+        />
+      </View>
+    </KeyboardAwareScrollView>
   );
 }
 
@@ -74,8 +75,9 @@ const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
-    justifyContent: "center",
     padding: 24,
+    paddingTop: 72,
+    paddingBottom: 40,
   },
   card: {
     backgroundColor: colors.surface,
